@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropsFile = rootProject.file('keystore/keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def releaseStoreFile = rootProject.file('keystore/kaidah-release.jks')
+def releaseStorePass = keystoreProps.getProperty('storePassword')
+def releaseKeyAlias  = keystoreProps.getProperty('keyAlias') ?: 'kaidah'
+def releaseKeyPass   = keystoreProps.getProperty('keyPassword') ?: releaseStorePass
+
+android {
+    namespace 'id.vizul.kaidah'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "id.vizul.kaidah"
+        minSdk 23
+        targetSdk 34
+        versionCode 3
+        versionName "1.0.2"
+    }
+
+    signingConfigs {
+        if (releaseStoreFile.exists() && releaseStorePass) {
+            release {
+                storeFile releaseStoreFile
+                storePassword releaseStorePass
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPass
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.findByName('release')) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            if (signingConfigs.findByName('release')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+}

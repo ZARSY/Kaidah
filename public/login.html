@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk · Kaidah</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="/css/kaidah.css">
+</head>
+<body class="login-body">
+    <main class="login-shell">
+        <section class="login-card" aria-labelledby="login-title">
+            <div class="login-brand-row">
+                <img src="/img/logo-kaidah.png" alt="Logo Kaidah" class="login-brand-logo">
+                <div>
+                    <h1 id="login-title" class="login-title">Kaidah</h1>
+                    <p class="login-subtitle">Catatan belajar Islam berbasis dalil</p>
+                </div>
+            </div>
+
+            <p class="login-desc">
+                Merangkum jawaban dari <strong>Al-Qur'an</strong>, <strong>Hadits Shahih</strong> (Bukhari &amp; Muslim), dan <strong>Rumaysho.com</strong> secara terstruktur.
+            </p>
+
+            <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+            <form id="login-form" class="login-form" autocomplete="on">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" required autocomplete="username" placeholder="Masukkan username" autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan password">
+                </div>
+                <button id="login-btn" type="submit" class="btn btn-primary btn-block">
+                    <span>Masuk</span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            if (localStorage.getItem('kaidah_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            const form = document.getElementById('login-form');
+            const errBox = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+
+            function showError(msg) {
+                errBox.textContent = msg;
+                errBox.classList.remove('hidden');
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                errBox.classList.add('hidden');
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+
+                btn.disabled = true;
+                btn.querySelector('span').textContent = 'Memeriksa...';
+
+                try {
+                    const res = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.ok) {
+                        showError(data.error || 'Gagal masuk. Periksa kembali username dan password.');
+                        return;
+                    }
+                    const params = new URLSearchParams(window.location.search);
+                    const nextUrl = params.get('next') || '/';
+                    window.location.href = (nextUrl.startsWith('/') && !nextUrl.startsWith('//')) ? nextUrl : '/';
+                } catch (_) {
+                    showError('Tidak dapat terhubung ke server.');
+                } finally {
+                    btn.disabled = false;
+                    btn.querySelector('span').textContent = 'Masuk';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

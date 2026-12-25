@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kaidah</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="/css/mobile.css">
+    <script src="/vendor/lucide/lucide.min.js"></script>
+    <script src="/vendor/marked/marked.min.js"></script>
+</head>
+<body class="m-body">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Riwayat Obrolan">
+        <div class="sidebar-header">
+            <div class="brand-inline">
+                <img src="/img/logo-kaidah.png" alt="Logo Kaidah" class="brand-logo">
+                <div>
+                    <div class="brand-name">Kaidah</div>
+                    <div class="brand-tag">Al-Qur'an · Kutubus Sittah · Rumaysho</div>
+                </div>
+            </div>
+            <button id="btn-close-sidebar" class="icon-btn" type="button" aria-label="Tutup menu">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <button id="btn-new-chat" class="btn btn-secondary btn-block sidebar-new-btn" type="button">
+            <span>Obrolan baru</span>
+        </button>
+
+        <div class="sidebar-section-label">Riwayat Obrolan</div>
+        <div id="session-list" class="session-list" role="list">
+            <div class="empty-hint">Belum ada obrolan. Ketik pertanyaan di bawah untuk memulai.</div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div id="source-status-card" class="source-status-card">
+                <div class="source-status-head">
+                    <span class="status-dot" id="sync-dot"></span>
+                    <span id="sync-label">Memuat indeks...</span>
+                </div>
+                <div id="sync-counts" class="source-status-meta">-</div>
+                <div id="sync-bar-wrap" class="sync-bar-wrap hidden">
+                    <div id="sync-bar" class="sync-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="user-card">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div class="user-meta">
+                    <div id="user-display-name" class="user-name">Memuat...</div>
+                    <div id="user-role-badge" class="user-role">-</div>
+                </div>
+            </div>
+
+            <div class="sidebar-actions">
+                <button id="btn-open-admin" class="sidebar-action-btn hidden" type="button">
+                    <i data-lucide="shield-check"></i>
+                    <span>Panel Admin</span>
+                </button>
+                <button id="btn-android-server" class="sidebar-action-btn hidden" type="button">
+                    <i data-lucide="server"></i>
+                    <span>Atur Server</span>
+                </button>
+                <button id="btn-open-password" class="sidebar-action-btn" type="button">
+                    <i data-lucide="key-round"></i>
+                    <span>Password</span>
+                </button>
+                <button id="btn-toggle-theme" class="sidebar-action-btn" type="button" aria-label="Ubah tema">
+                    <i data-lucide="moon" id="theme-icon"></i>
+                    <span id="theme-label">Mode Gelap</span>
+                </button>
+                <button id="btn-logout" class="sidebar-action-btn danger" type="button">
+                    <i data-lucide="log-out"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="m-layout">
+        <header class="topbar">
+            <button id="btn-open-sidebar" class="icon-btn" type="button" aria-label="Buka menu">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="topbar-title-wrap">
+                <h2 id="active-chat-title" class="topbar-title">Obrolan Baru</h2>
+            </div>
+            <button id="btn-new-chat-top" class="icon-btn" type="button" aria-label="Obrolan baru">
+                <i data-lucide="square-pen"></i>
+            </button>
+        </header>
+
+        <section id="chat-scroll" class="chat-scroll">
+            <div id="welcome-view" class="welcome-view">
+                <h1 class="welcome-title">Assalamu'alaikum, mau bahas apa?</h1>
+                <p class="welcome-desc">
+                    Kaidah mencari dalil dari Al-Qur'an, Hadits Shahih/Hasan, Rumaysho.com, dan Almanhaj.or.id sebelum menyusun kesimpulan.
+                </p>
+                <div class="starter-grid">
+                    <button class="starter-card" type="button" data-prompt="Bagaimana hukum dan keutamaan sholat dhuha?">
+                        <span class="starter-tag">Ibadah sunnah</span>
+                        <span class="starter-text">Bagaimana hukum dan keutamaan sholat dhuha?</span>
+                    </button>
+                    <button class="starter-card" type="button" data-prompt="Apa saja syarat wajib dan keutamaan puasa Ramadhan?">
+                        <span class="starter-tag">Puasa</span>
+                        <span class="starter-text">Apa saja syarat wajib dan keutamaan puasa Ramadhan?</span>
+                    </button>
+                    <button class="starter-card" type="button" data-prompt="Bagaimana adab berdoa agar mudah dikabulkan?">
+                        <span class="starter-tag">Doa &amp; dzikir</span>
+                        <span class="starter-text">Bagaimana adab berdoa agar mudah dikabulkan?</span>
+                    </button>
+                    <button class="starter-card" type="button" data-prompt="Apa keutamaan sedekah dalam Al-Qur'an dan Hadits Shahih?">
+                        <span class="starter-tag">Muamalah</span>
+                        <span class="starter-text">Apa keutamaan sedekah dalam Al-Qur'an dan Hadits Shahih?</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="messages" class="messages hidden" aria-live="polite"></div>
+        </section>
+
+        <button id="btn-scroll-bottom" class="scroll-bottom-btn hidden" type="button" aria-label="Turun ke pesan terbaru">↓</button>
+
+        <footer class="composer-wrap">
+            <form id="chat-form" class="composer-form">
+                <button id="btn-mobile-options" class="composer-opt-btn" type="button" aria-label="Filter sumber dan mode riset" aria-expanded="false">
+                    <i data-lucide="sliders-horizontal"></i>
+                </button>
+                <textarea
+                    id="chat-input"
+                    rows="1"
+                    placeholder="Tulis pertanyaan..."
+                    aria-label="Tulis pertanyaan Anda"
+                ></textarea>
+                <button id="btn-send" class="send-btn" type="submit" aria-label="Kirim pertanyaan">
+                    <i data-lucide="send"></i>
+                </button>
+            </form>
+        </footer>
+    </div>
+
+    <!-- Bottom Sheet Filter Sumber & Mode -->
+    <div id="mobile-options-backdrop" class="sheet-backdrop hidden"></div>
+    <div id="mobile-options-sheet" class="options-sheet hidden" role="dialog" aria-label="Pengaturan sumber dan mode riset">
+        <div class="sheet-head">
+            <span>Sumber &amp; Mode Riset</span>
+            <button id="btn-close-options" class="icon-btn" type="button" aria-label="Tutup pengaturan">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="sheet-group-label">Sumber Rujukan</div>
+        <div class="source-toggles" role="group" aria-label="Pilih sumber rujukan">
+            <button type="button" class="source-pill active" data-source="quran" aria-pressed="true">
+                <span>Al-Qur'an</span>
+            </button>
+            <button type="button" class="source-pill active" data-source="hadith" aria-pressed="true">
+                <span>Hadits Shahih/Hasan</span>
+            </button>
+            <button type="button" class="source-pill active" data-source="rumaysho" aria-pressed="true">
+                <span>Rumaysho.com</span>
+            </button>
+            <button type="button" class="source-pill active" data-source="almanhaj" aria-pressed="true">
+                <span>Almanhaj.or.id</span>
+            </button>
+        </div>
+        <div class="sheet-group-label">Mode Jawaban</div>
+        <div class="mode-switch" role="group" aria-label="Mode riset">
+            <button type="button" class="mode-pill active" data-mode="deep" aria-pressed="true">Mendalam</button>
+            <button type="button" class="mode-pill" data-mode="fast" aria-pressed="false">Cepat</button>
+        </div>
+    </div>
+
+    <!-- Modal Ubah Password -->
+    <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3 id="pwd-modal-title">Ubah Password</h3>
+                <button type="button" class="icon-btn" data-close-modal="modal-password" aria-label="Tutup">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div id="pwd-alert" class="alert hidden"></div>
+            <form id="form-password" class="modal-form">
+                <div class="field">
+                    <label for="old-password">Password Lama</label>
+                    <input id="old-password" type="password" required>
+                </div>
+                <div class="field">
+                    <label for="new-password">Password Baru (min. 6 karakter)</label>
+                    <input id="new-password" type="password" minlength="6" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modal-password">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Panel Admin -->
+    <div id="modal-admin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3 id="admin-modal-title">Panel Admin</h3>
+                <button type="button" class="icon-btn" data-close-modal="modal-admin" aria-label="Tutup">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="users" role="tab">User</button>
+                <button type="button" class="tab-btn" data-tab="gateways" role="tab">Gateway</button>
+                <button type="button" class="tab-btn" data-tab="sources" role="tab">Indeks</button>
+                <button type="button" class="tab-btn" data-tab="app" role="tab">APK</button>
+            </div>
+
+            <div id="admin-alert" class="alert hidden"></div>
+
+            <div id="tab-users" class="tab-panel active">
+                <form id="form-create-user" class="inline-grid-form">
+                    <input id="new-user-username" type="text" placeholder="Username" required minlength="3">
+                    <input id="new-user-name" type="text" placeholder="Nama tampilan" required>
+                    <input id="new-user-pass" type="password" placeholder="Password (min. 6)" required minlength="6">
+                    <select id="new-user-role">
+                        <option value="standard">Standard</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Tambah</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Nama</th>
+                                <th>Peran</th>
+                                <th>Status</th>
+                                <th>Login</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-gateways" class="tab-panel hidden">
+                <div id="gateway-list" class="gateway-list"></div>
+                <details class="add-gateway-details">
+                    <summary>Tambah / Ubah Gateway AI</summary>
+                    <form id="form-gateway" class="modal-form mt-sm">
+                        <div class="field">
+                            <label for="gw-name">Nama Gateway</label>
+                            <input id="gw-name" type="text" placeholder="Mis. InferHub Utama" required>
+                        </div>
+                        <div class="field">
+                            <label for="gw-type">Tipe</label>
+                            <select id="gw-type">
+                                <option value="inferhub">InferHub</option>
+                                <option value="9router">9Router</option>
+                                <option value="gemini-api">Google Gemini API</option>
+                                <option value="openrouter">OpenRouter</option>
+                                <option value="deepseek">DeepSeek API</option>
+                                <option value="openai">OpenAI Resmi</option>
+                                <option value="openai-compatible">Custom OpenAI-Compatible</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="gw-url">Base URL</label>
+                            <input id="gw-url" type="url" placeholder="https://api.inferhub.dev/v1" required>
+                        </div>
+                        <div class="field">
+                            <label for="gw-key">API Key</label>
+                            <input id="gw-key" type="password" placeholder="sk-...">
+                        </div>
+                        <div class="field">
+                            <label for="gw-model">Model Default</label>
+                            <input id="gw-model" type="text" placeholder="gemini-4-hydrogen" required>
+                        </div>
+                        <div class="field">
+                            <label for="gw-priority">Prioritas</label>
+                            <input id="gw-priority" type="number" min="1" value="1">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary">Simpan Gateway</button>
+                        </div>
+                    </form>
+                </details>
+            </div>
+
+            <div id="tab-sources" class="tab-panel hidden">
+                <div class="source-summary-grid">
+                    <div class="stat-box"><div class="stat-label">Al-Qur'an</div><div id="stat-quran" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">HR. Bukhari</div><div id="stat-bukhari" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">HR. Muslim</div><div id="stat-muslim" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">4 Sunan</div><div id="stat-sunan" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Abu Dawud</div><div id="stat-abudawud" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Tirmidzi</div><div id="stat-tirmidhi" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Nasa'i</div><div id="stat-nasai" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Ibnu Majah</div><div id="stat-ibnmajah" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Shahih/Hasan</div><div id="stat-hadith-valid" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Disaring</div><div id="stat-hadith-filtered" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Cache Tafsir</div><div id="stat-tafsir" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Cache Rumaysho</div><div id="stat-rumaysho" class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Cache Almanhaj</div><div id="stat-almanhaj" class="stat-value">0</div></div>
+                </div>
+                <p id="stat-sync-msg" class="muted-note">Status: -</p>
+                <div class="modal-actions">
+                    <button id="btn-sync-missing" type="button" class="btn btn-secondary">Lengkapi</button>
+                    <button id="btn-sync-force" type="button" class="btn btn-primary">Sinkronkan Ulang</button>
+                </div>
+            </div>
+
+            <div id="tab-app" class="tab-panel hidden">
+                <form id="form-app-config" class="modal-form">
+                    <div class="field">
+                        <label for="app-server-url">URL Tujuan Aplikasi</label>
+                        <input id="app-server-url" type="url" placeholder="https://akidah.vizul.my.id" required>
+                    </div>
+                    <div class="field">
+                        <label for="app-fallback-url">URL Cadangan (Opsional)</label>
+                        <input id="app-fallback-url" type="url" placeholder="http://192.9.200.235:9000">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Simpan Domain</button>
+                    </div>
+                </form>
+                <div class="apk-download-box">
+                    <div>
+                        <div class="gw-title">APK Kaidah</div>
+                        <div id="apk-status-text" class="gw-meta">Memeriksa file APK...</div>
+                    </div>
+                    <a id="btn-download-apk" href="/download/kaidah.apk" class="btn btn-secondary btn-sm hidden">Unduh APK</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/kaidah.js"></script>
+</body>
+</html>

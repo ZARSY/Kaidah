@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Kaidah" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#2f5d8a</item>
+        <item name="colorPrimaryDark">#f4f7fa</item>
+        <item name="colorAccent">#2f5d8a</item>
+        <item name="android:windowBackground">#f4f7fa</item>
+        <item name="android:statusBarColor">#f4f7fa</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

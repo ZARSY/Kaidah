@@ -1,0 +1,26 @@
+services:
+  kaidah-web:
+    container_name: kaidah-web
+    build: .
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      - PORT=9000
+      - NODE_ENV=production
+      - SEED_ADMIN_USER=admin
+      - SEED_ADMIN_PASS=admin123
+      - SEED_STD_USER=user
+      - SEED_STD_PASS=user123
+    volumes:
+      - ./server.js:/app/server.js
+      - ./services:/app/services
+      - ./public:/app/public
+      - ./data:/app/data
+    networks:
+      - hermes-network
+
+networks:
+  hermes-network:
+    external: true
+    name: hermes-web_default

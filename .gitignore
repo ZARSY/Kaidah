@@ -1,0 +1,38 @@
+# Runtime Data, Databases & API Keys
+data/
+*.db
+*.db-shm
+*.db-wal
+llm_gateways.json
+
+# Secrets & Signing Keys
+.env
+.env.*
+keystore/
+*.jks
+*.keystore
+keystore.properties
+
+# Dependencies & Build Outputs
+node_modules/
+*.apk
+*.aab
+public/download/*.apk
+
+# Flutter & Android Build Artifacts
+flutter-app/build/
+flutter-app/.dart_tool/
+flutter-app/.flutter-plugins*
+flutter-app/android/.gradle/
+flutter-app/android/local.properties
+flutter-app/.idea/
+android-wrapper/build/
+android-wrapper/.gradle/
+android-wrapper/.gradle-dist/
+android-wrapper/app/build/
+android-wrapper/local.properties
+
+# Temp & OS Files
+*.bak
+*.tmp
+.DS_Store

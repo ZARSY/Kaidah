@@ -1,7 +1,7 @@
 name: kaidah
 description: "Kaidah - Asisten Dalil Al-Qur'an, Hadits Shahih/Hasan, Rumaysho & Almanhaj"
 publish_to: 'none'
-version: 2.3.0+8
+version: 2.4.0+9
 
 environment:
   sdk: ^3.14.0
@@ -23,6 +23,7 @@ flutter:
 
   assets:
     - assets/img/logo-kaidah.png
+    - assets/data/dzikir_shahih.json
 
   fonts:
     - family: NotoSerif

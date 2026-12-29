@@ -1,5 +1,5 @@
 # Runtime Data, Databases & API Keys
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal

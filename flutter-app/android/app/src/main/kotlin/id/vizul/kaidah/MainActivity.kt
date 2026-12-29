@@ -1,8 +1,12 @@
 package id.vizul.kaidah
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -10,11 +14,16 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val channelName = "id.vizul.kaidah/updater"
+    private val updaterChannel = "id.vizul.kaidah/updater"
+    private val remindersChannel = "id.vizul.kaidah/reminders"
+    private val notifPermRequestCode = 9410
+    private var pendingPermResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        ReminderScheduler.ensureChannel(this)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getAppInfo" -> {
@@ -28,7 +37,7 @@ class MainActivity : FlutterActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkg.versionName ?: "2.2.0"),
+                                    "versionName" to (pkg.versionName ?: "2.4.0"),
                                     "versionCode" to code,
                                     "cacheDir" to cacheDir.absolutePath
                                 )
@@ -80,5 +89,88 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, remindersChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "hasPermission" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val granted = ContextCompat.checkSelfPermission(
+                                this,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                            result.success(granted)
+                        } else {
+                            result.success(true)
+                        }
+                    }
+                    "requestPermission" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val granted = ContextCompat.checkSelfPermission(
+                                this,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (granted) {
+                                result.success(true)
+                            } else {
+                                pendingPermResult?.success(false)
+                                pendingPermResult = result
+                                ActivityCompat.requestPermissions(
+                                    this,
+                                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                    notifPermRequestCode
+                                )
+                            }
+                        } else {
+                            result.success(true)
+                        }
+                    }
+                    "setReminder" -> {
+                        val id = call.argument<String>("id")
+                        val enabled = call.argument<Boolean>("enabled") ?: false
+                        val hour = call.argument<Int>("hour") ?: 5
+                        val minute = call.argument<Int>("minute") ?: 30
+                        val title = call.argument<String>("title") ?: "Pengingat Kaidah"
+                        val body = call.argument<String>("body") ?: ""
+                        if (id.isNullOrBlank()) {
+                            result.error("INVALID_ID", "ID pengingat kosong.", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            ReminderScheduler.scheduleReminder(
+                                this, id, enabled, hour, minute, title, body
+                            )
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("SCHEDULE_ERR", e.message, null)
+                        }
+                    }
+                    "testNotification" -> {
+                        val title = call.argument<String>("title") ?: "Pengingat Kaidah"
+                        val body = call.argument<String>("body") ?: "Notifikasi pengingat harian aktif."
+                        try {
+                            ReminderScheduler.showNotification(this, 99999, title, body)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("NOTIF_ERR", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == notifPermRequestCode) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            pendingPermResult?.success(granted)
+            pendingPermResult = null
+        }
     }
 }

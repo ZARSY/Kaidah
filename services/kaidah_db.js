@@ -201,9 +201,9 @@ function setSyncMeta(key, value) {
 }
 
 const DEFAULT_APP_SERVER_URL = 'https://akidah.vizul.my.id';
-const APP_VERSION = '2.3.0';
-const APP_VERSION_CODE = 8;
-const APP_RELEASE_NOTES = 'Hapus garis oranye pada ayat, tampilan lebih bersih tanpa elemen berlebih, semua link & sumber dalil bisa diklik, auto-scroll pintar, dan salin rapi untuk WA.';
+const APP_VERSION = '2.4.0';
+const APP_VERSION_CODE = 9;
+const APP_RELEASE_NOTES = 'Tab Harian baru: Dzikir Pagi/Petang/Setelah Shalat/Tidur & Doa Harian shahih offline dengan penghitung ketukan, Checklist Ibadah harian minimalis, serta notifikasi pengingat lokal waktu shalat & dzikir.';
 
 function getAppConfig() {
     const db = getDb();

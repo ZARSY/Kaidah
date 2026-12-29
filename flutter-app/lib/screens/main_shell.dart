@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../models/kaidah_models.dart';
 import '../services/app_updater.dart';
+import '../services/daily_store.dart';
 import '../services/kaidah_api.dart';
 import '../theme/kaidah_theme.dart';
 import '../widgets/kaidah_markdown.dart';
 import 'admin_screen.dart';
+import 'daily_screen.dart';
 import 'settings_screen.dart';
 
 class _QuickAction {
@@ -53,7 +55,9 @@ class _MainShellState extends State<MainShell> {
   final _scrollCtrl = ScrollController();
   final _sourcesFilter = ChatSourcesFilter();
 
-  int _tab = 0; // 0: Beranda, 1: Obrolan, 2: Akun
+  int _tab = 0; // 0: Beranda, 1: Obrolan, 2: Akun, 3: Harian
+  int _dailyDone = 0;
+  int _dailyTotal = DailyStore.defaultChecklistItems.length;
   bool _showSearch = false;
   String _searchQuery = '';
 
@@ -79,7 +83,18 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     _scrollCtrl.addListener(_onScrollChanged);
     _loadSessions();
+    _loadDailySummary();
     _checkUpdate(silent: true);
+  }
+
+  Future<void> _loadDailySummary() async {
+    final items = await DailyStore.getAllChecklistItems();
+    final done = await DailyStore.getChecklistDone();
+    if (!mounted) return;
+    setState(() {
+      _dailyTotal = items.length;
+      _dailyDone = items.where((e) => done.contains(e.id)).length;
+    });
   }
 
   void _onScrollChanged() {
@@ -1106,7 +1121,51 @@ class _MainShellState extends State<MainShell> {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.text, height: 1.28),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
+            Material(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => setState(() => _tab = 3),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: c.border),
+                    boxShadow: c.cardShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(12)),
+                        child: Icon(Icons.wb_sunny_outlined, size: 20, color: c.primary),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              DailyStore.categoryLabel(DailyStore.recommendedCategory()),
+                              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text),
+                            ),
+                            Text(
+                              'Checklist ibadah hari ini: $_dailyDone / $_dailyTotal',
+                              style: TextStyle(fontSize: 12, color: c.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios_rounded, size: 14, color: c.muted),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
             Text('Contoh Pertanyaan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.muted)),
             const SizedBox(height: 8),
             _buildQuickActionsGrid(c),
@@ -1784,8 +1843,9 @@ class _MainShellState extends State<MainShell> {
           child: Row(
             children: [
               navItem(0, Icons.home_rounded, 'Beranda'),
+              navItem(3, Icons.wb_sunny_outlined, 'Harian'),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Material(
                   color: c.primary,
                   shape: const CircleBorder(),
@@ -1821,6 +1881,7 @@ class _MainShellState extends State<MainShell> {
               _buildHomeTab(c),
               _buildChatTab(c),
               _buildAccountTab(c),
+              DailyScreen(onProgressChanged: _loadDailySummary),
             ],
           ),
           if (_tab != 1)
